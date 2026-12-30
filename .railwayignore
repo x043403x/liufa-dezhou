@@ -1,0 +1,6 @@
+.venv/
+.scratch/
+dist/
+__pycache__/
+*.pyc
+.git/
