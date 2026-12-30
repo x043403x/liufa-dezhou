@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08090b">
+  <meta name="description" content="六发德州：2–4 人联机德州扑克 × 俄罗斯轮盘。每人一把左轮，下注只装自己的枪。">
+  <title>六发德州 · Buckshot Hold'em</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body data-screen="lobby">
+
+  <!-- ============================== LOBBY ============================== -->
+  <section id="screen-lobby" class="screen lobby">
+    <div class="lobby-bg" aria-hidden="true"></div>
+    <div class="lobby-shade" aria-hidden="true"></div>
+
+    <header class="lobby-top">
+      <a class="brand" href="/" aria-label="六发德州 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="20" r="3.2" fill="currentColor"/><circle cx="20" cy="9.5" r="3.1" fill="currentColor"/><circle cx="29.1" cy="14.8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="29.1" cy="25.2" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="20" cy="30.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10.9" cy="25.2" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10.9" cy="14.8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </span>
+        <span class="brand-text"><b>六发德州</b><small>BUCKSHOT HOLD'EM</small></span>
+      </a>
+      <div class="lobby-top-actions">
+        <button id="lobby-voice-btn" class="icon-btn voice-btn" type="button" aria-label="播报设置" title="播报设置">
+          <span class="voice-btn-glyph" aria-hidden="true">播</span>
+        </button>
+        <button id="lobby-sound-btn" class="icon-btn sound-btn" type="button" aria-label="开关音效" title="音效">
+          <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.6L13 19V5L7.6 9.5H4z"/><path d="M16.2 9a4.4 4.4 0 0 1 0 6"/><path d="M18.9 6.4a8 8 0 0 1 0 11.2"/></svg>
+          <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.6L13 19V5L7.6 9.5H4z"/><path d="M17 9.5l4.5 5M21.5 9.5L17 14.5"/></svg>
+        </button>
+        <button id="lobby-rules-btn" class="ghost-btn" type="button">规则</button>
+      </div>
+    </header>
+
+    <main class="lobby-main">
+      <div class="hero">
+        <p class="eyebrow"><span>2–4 人联机</span><i></i><span>德州扑克 × 俄罗斯轮盘</span></p>
+        <h1 class="hero-title">
+          <span class="hero-title-cn">六发</span>
+          <span class="hero-title-line"><span class="hero-title-rule"></span><span class="hero-title-sub">德州轮盘</span></span>
+        </h1>
+        <p class="hero-en">BUCKSHOT HOLD'EM</p>
+        <p class="hero-lead">每人一把左轮，子弹自己装。<br>赢下牌局，或者挨下自己装的那一枪。</p>
+
+        <ul class="hero-stakes" aria-label="核心规则速览">
+          <li>
+            <span class="stake-num">1<small>/6</small></span>
+            <span class="stake-text"><b>各自一把左轮</b>底注 1 发，弃牌只打自己的枪，1/6 出局</span>
+          </li>
+          <li>
+            <span class="stake-num">+1<small>发</small></span>
+            <span class="stake-text"><b>下注只装自己的枪</b>加注、跟注都装进自己的左轮，越满越致命</span>
+          </li>
+          <li>
+            <span class="stake-num stake-num--red">6<small>/6</small></span>
+            <span class="stake-text"><b>全下装满自己的枪</b>其他玩家分别跟注或弃牌，摊牌落败者必死</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="lobby-panel-wrap">
+        <div class="lobby-panel">
+          <div class="panel-head">
+            <span class="panel-kicker">ENTER THE TABLE</span>
+            <h2>入座</h2>
+            <p>选择 2–4 个座位，叫上朋友，同桌赌命。</p>
+          </div>
+
+          <label class="field" for="name-input">
+            <span class="field-label">你的代号</span>
+            <input id="name-input" type="text" maxlength="12" placeholder="留空随机生成 7 位 ID" autocomplete="off" spellcheck="false">
+          </label>
+
+          <label class="field" id="max-players-field" for="max-players-input">
+            <span class="field-label">牌桌人数上限</span>
+            <select id="max-players-input">
+              <option value="2">2 人桌 · 单挑</option>
+              <option value="3">3 人桌 · 至少 2 人开局</option>
+              <option value="4">4 人桌 · 至少 2 人开局</option>
+            </select>
+          </label>
+
+          <button id="btn-create" class="btn btn-primary btn-lg btn-block" type="button">
+            <span class="btn-label">创建牌局</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+
+          <div class="or-divider"><span>或加入朋友的牌局</span></div>
+
+          <div class="join-row">
+            <input id="code-input" class="code-input" type="text" maxlength="4" placeholder="房间号" autocomplete="off" spellcheck="false" aria-label="4 位房间号">
+            <button id="btn-join" class="btn btn-outline btn-lg" type="button"><span class="btn-label">加入</span></button>
+          </div>
+
+          <p id="lobby-error" class="form-note" role="alert" hidden></p>
+
+          <div class="panel-foot">
+            <span class="dot"></span> 2–4 人联机 · 无需注册 · 刷新或掉线可回到原座位
+          </div>
+        </div>
+        <div class="lobby-quote" aria-hidden="true">
+          <span>“</span> 各自的左轮，各装各的子弹。<br>牌技定输赢，运气定生死。 <span>”</span>
+        </div>
+      </div>
+    </main>
+
+    <section class="lobby-rules">
+      <div class="section-head">
+        <span class="panel-kicker">HOW IT WORKS</span>
+        <h2>四条规则，看懂就上桌</h2>
+      </div>
+      <div class="rule-grid">
+        <article class="rule-card">
+          <span class="rule-no">01</span>
+          <h3>各有一把左轮</h3>
+          <p>每局开始，<b>每位玩家的左轮</b>都装好 <b>1 发子弹</b>作为底注，各发 2 张底牌。此时谁对自己开枪，都是 1/6 出局。</p>
+        </article>
+        <article class="rule-card">
+          <span class="rule-no">02</span>
+          <h3>下注只装自己的枪</h3>
+          <p>翻牌、转牌、河牌依次公开。每次<b>加注或跟注</b>都只往自己的左轮里装弹：跟注追平对手，加注再多装 1 发，最多 6 发。</p>
+        </article>
+        <article class="rule-card">
+          <span class="rule-no">03</span>
+          <h3>弃牌 / 落败只打自己</h3>
+          <p>任意时刻<b>弃牌</b>，只对自己的左轮开一枪；<b>摊牌落败</b>也打自己的枪。哪怕有人已经全下，你弃牌也只打自己枪里的子弹。最佳牌型并列时，所有未弃牌玩家分别开枪。</p>
+        </article>
+        <article class="rule-card rule-card--red">
+          <span class="rule-no">04</span>
+          <h3>全下：跟注才必死</h3>
+          <p><b>全下 = 把自己的左轮装满 6 发</b>。其他玩家分别跟注或弃牌；跟注者也装满 6 发，行动结束后摊牌，所有落败者开枪。弃牌者只打自己的枪。</p>
+        </article>
+      </div>
+      <div class="rules-cta">
+        <button id="lobby-rules-more" class="text-link" type="button">查看完整规则与牌型大小 <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <footer class="lobby-foot">
+      <span>六发德州 · 好友联机版</span>
+      <span class="foot-dot">·</span>
+      <span>虚拟娱乐，请勿模仿</span>
+    </footer>
+  </section>
+
+  <!-- ============================== GAME ============================== -->
+  <section id="screen-game" class="screen game" hidden>
+    <header class="game-top">
+      <div class="game-top-left">
+        <div class="brand brand--small" aria-label="六发德州">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="20" cy="20" r="3.2" fill="currentColor"/><circle cx="20" cy="9.5" r="3.1" fill="currentColor"/><circle cx="29.1" cy="14.8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="29.1" cy="25.2" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="20" cy="30.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10.9" cy="25.2" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10.9" cy="14.8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+          </span>
+          <span class="brand-text"><b>六发德州</b><small>BUCKSHOT</small></span>
+        </div>
+        <button id="room-chip" class="room-chip" type="button" title="复制邀请链接">
+          <span class="room-chip-label">房间</span>
+          <strong id="room-code-text">----</strong>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+        </button>
+      </div>
+
+      <div class="game-top-center">
+        <span id="game-phase-label" class="game-phase-label">等待入座</span>
+        <span class="top-divider" aria-hidden="true">/</span>
+        <span id="game-score-label" class="game-score-label">胜场 0 : 0</span>
+      </div>
+
+      <div class="game-top-right">
+        <button id="log-toggle-btn" class="icon-btn mobile-only" type="button" aria-label="牌局记录" title="牌局记录">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>
+        </button>
+        <button id="game-voice-btn" class="icon-btn voice-btn" type="button" aria-label="播报设置" title="播报设置">
+          <span class="voice-btn-glyph" aria-hidden="true">播</span>
+        </button>
+        <button id="game-sound-btn" class="icon-btn sound-btn" type="button" aria-label="开关音效" title="音效">
+          <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.6L13 19V5L7.6 9.5H4z"/><path d="M16.2 9a4.4 4.4 0 0 1 0 6"/><path d="M18.9 6.4a8 8 0 0 1 0 11.2"/></svg>
+          <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.6L13 19V5L7.6 9.5H4z"/><path d="M17 9.5l4.5 5M21.5 9.5L17 14.5"/></svg>
+        </button>
+        <button id="game-rules-btn" class="ghost-btn" type="button">规则</button>
+        <button id="btn-leave" class="ghost-btn ghost-btn--danger" type="button">离开</button>
+      </div>
+    </header>
+
+    <div class="game-layout">
+      <main class="table-stage" id="table-stage" data-phase="waiting">
+        <div class="room-bg" aria-hidden="true"></div>
+
+        <div id="connection-banner" class="stage-banner stage-banner--conn" hidden>
+          <span class="spinner"></span><span id="connection-banner-text">连接已断开，正在重连…</span>
+        </div>
+        <div id="disconnect-banner" class="stage-banner stage-banner--offline" hidden>
+          <span class="pulse-dot"></span><span id="disconnect-banner-text"></span>
+        </div>
+
+        <!-- Waiting room -->
+        <div class="waiting-view" id="waiting-view" hidden>
+          <div class="waiting-cylinder" id="waiting-cylinder" aria-hidden="true"></div>
+          <div class="waiting-inner">
+            <span class="panel-kicker">PRIVATE TABLE · 2–4 PLAYERS</span>
+            <h2 class="waiting-title" id="waiting-title">牌桌已开，等待玩家入座</h2>
+            <p class="waiting-sub" id="waiting-sub">把房间号或邀请链接发给朋友，对方打开即可入座。</p>
+            <button class="room-code-big" id="waiting-code-btn" type="button" title="点击复制邀请链接">
+              <span class="room-code-label" id="waiting-code-label">房间号</span>
+              <strong id="waiting-code">----</strong>
+              <span class="room-code-copy">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                <span id="waiting-copy-label">复制邀请链接</span>
+              </span>
+            </button>
+            <div class="waiting-seats" id="waiting-seats"></div>
+            <p class="waiting-tip">开局后每位玩家各有一把左轮，底注 1 发。下注只装自己的枪；弃牌或摊牌落败只打自己的左轮，空膛则继续；全下时其他玩家可分别跟注或弃牌，所有摊牌落败者都要开枪。</p>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap" id="table-wrap" hidden>
+          <div class="felt" aria-hidden="true">
+            <div class="felt-rim"></div>
+            <div class="felt-surface">
+              <div class="felt-mark">
+                <span class="felt-mark-line"></span>
+                <span class="felt-mark-text">BUCKSHOT HOLD'EM</span>
+                <span class="felt-mark-dots">● ● ●</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Opponents are rendered dynamically from the room's seats. -->
+          <div id="opponent-seats" class="opponent-seats"></div>
+
+          <!-- Board -->
+          <div class="board-area">
+            <div class="street-row">
+              <span class="street-label" id="street-label">翻牌前</span>
+              <span class="allin-badge" id="allin-badge" hidden>ALL IN · 6 发</span>
+            </div>
+            <div class="board-cards" id="board-cards" aria-label="公共牌"></div>
+            <div class="pot-row">
+              <span class="pot-label">注码</span>
+              <div class="pot-pips" id="pot-pips" aria-hidden="true"></div>
+              <span class="pot-text" id="pot-text">1 发</span>
+            </div>
+          </div>
+
+          <!-- Opponents' revolvers are rendered dynamically. -->
+          <div id="opponent-guns" class="opponent-guns"></div>
+
+          <!-- My revolver HUD (right) -->
+          <aside class="cylinder-hud" id="cylinder-hud" data-pot="1" aria-label="你的左轮与出局概率">
+            <span class="hud-title">你的左轮</span>
+            <div class="hud-cylinder" id="hud-cylinder"></div>
+            <div class="hud-readout">
+              <div class="hud-pot"><span id="hud-pot-num">1</span><small> / 6 发</small></div>
+              <div class="hud-odds-label">你的出局概率</div>
+              <div class="hud-odds" id="hud-odds">16.7%</div>
+              <div class="hud-hint" id="hud-hint">弃牌或落败时开枪</div>
+            </div>
+          </aside>
+
+          <!-- My seat -->
+          <div class="seat seat--me" id="seat-me">
+            <div class="hand-badge hand-badge--me" id="my-hand-badge" hidden></div>
+            <div class="hole-cards hole-cards--me" id="my-hole"></div>
+            <div class="seat-head">
+              <span class="dealer-chip" id="my-dealer" hidden title="庄家：翻牌前先行动">D</span>
+              <span class="seat-role seat-role--me">你</span>
+              <span class="seat-name" id="my-name">你</span>
+              <span class="turn-pill" id="my-turn" hidden>你的回合</span>
+              <span class="conn-indicator" id="my-conn" title="在线状态"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Showdown banner (sits in the action-bar zone, below the felt) -->
+        <div class="showdown-banner" id="showdown-banner" hidden>
+          <span class="showdown-kicker" id="showdown-kicker">SHOWDOWN</span>
+          <strong class="showdown-title" id="showdown-title"></strong>
+          <span class="showdown-sub" id="showdown-sub"></span>
+        </div>
+
+        <!-- Action bar -->
+        <div class="action-bar" id="action-bar">
+          <div class="action-wait" id="action-wait">
+            <span class="status-pulse" id="status-pulse"></span>
+            <span id="action-status">等待入座</span>
+          </div>
+          <button id="btn-start" class="btn btn-primary btn-start" type="button" hidden>
+            <span class="btn-label">开始牌局</span>
+            <small>所有玩家各 1 发底注 · 庄家先手</small>
+          </button>
+          <div class="action-buttons" id="action-buttons" hidden>
+            <button class="act act--fold" id="btn-fold" type="button" data-action="fold">
+              <span class="act-key" aria-hidden="true">F</span>
+              <span class="act-main">弃牌</span>
+              <span class="act-sub" id="fold-sub">直接开枪 · 你的 1/6</span>
+            </button>
+            <button class="act act--check" id="btn-check" type="button" data-action="check">
+              <span class="act-key" aria-hidden="true">C</span>
+              <span class="act-main" id="check-label">过牌</span>
+              <span class="act-sub" id="check-sub">不装弹，继续看公牌</span>
+            </button>
+            <button class="act act--raise" id="btn-raise" type="button" data-action="raise">
+              <span class="act-key" aria-hidden="true">R</span>
+              <span class="act-main" id="raise-label">加注至 2 发</span>
+              <span class="act-sub" id="raise-sub">你的左轮 2/6 · 33.3% 出局</span>
+            </button>
+            <button class="act act--allin" id="btn-allin" type="button" data-action="allin">
+              <span class="act-key" aria-hidden="true">A</span>
+              <span class="act-main">全下 · 6 发</span>
+              <span class="act-sub">装满自己的左轮 · 6/6</span>
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Log sidebar -->
+      <aside class="log-panel" id="log-panel" aria-label="牌局记录">
+        <div class="log-head">
+          <div>
+            <span class="panel-kicker">HAND HISTORY</span>
+            <h2>牌局记录</h2>
+          </div>
+          <button id="log-close-btn" class="icon-btn mobile-only" type="button" aria-label="关闭牌局记录">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="log-list" id="log-list" aria-live="polite"></div>
+        <div class="log-foot"><span class="dot"></span> 实时同步 · 多人牌桌</div>
+      </aside>
+      <div class="log-backdrop" id="log-backdrop" hidden></div>
+    </div>
+  </section>
+
+  <!-- ============================== SHOT OVERLAY ============================== -->
+  <div id="shot-overlay" class="overlay shot-overlay" hidden aria-live="assertive">
+    <div class="shot-glow" aria-hidden="true"></div>
+    <div class="shot-flash" id="shot-flash" aria-hidden="true"></div>
+    <div class="shot-content" id="shot-content">
+      <div class="shot-head">
+        <span class="shot-reason" id="shot-reason">扣动扳机</span>
+        <h2 class="shot-title" id="shot-title">你 扣动扳机</h2>
+      </div>
+      <div class="shot-stage">
+        <div class="shot-cylinder" id="shot-cylinder"></div>
+      </div>
+      <div class="shot-odds" id="shot-odds">左轮 1 / 6 · 出局概率 16.7%</div>
+      <div class="shot-result" id="shot-result" aria-live="assertive">
+        <div class="shot-word" id="shot-word"></div>
+        <div class="shot-sub" id="shot-sub"></div>
+      </div>
+      <div class="shot-history" id="shot-history"></div>
+    </div>
+  </div>
+
+  <!-- ============================== GAMEOVER OVERLAY ============================== -->
+  <div id="gameover-overlay" class="overlay gameover-overlay" hidden>
+    <div class="go-panel" role="dialog" aria-modal="true" aria-labelledby="go-title">
+      <div class="go-emblem" id="go-emblem" aria-hidden="true"></div>
+      <span class="go-kicker" id="go-kicker">MATCH OVER</span>
+      <h2 class="go-title" id="go-title">你活到了最后</h2>
+      <p class="go-sub" id="go-sub"></p>
+      <div class="go-score" id="go-score"></div>
+      <div class="go-stats" id="go-stats"></div>
+      <div class="go-actions">
+        <button id="btn-rematch" class="btn btn-primary btn-lg" type="button"><span class="btn-label">再来一局</span></button>
+        <button id="btn-go-lobby" class="btn btn-outline btn-lg" type="button"><span class="btn-label">返回大厅</span></button>
+      </div>
+      <p class="go-rematch-hint" id="go-rematch-hint" role="status"></p>
+    </div>
+  </div>
+
+  <!-- ============================== RULES MODAL ============================== -->
+  <div id="rules-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="rules"></div>
+    <div class="modal-card modal-card--rules" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <button id="rules-close-btn" class="modal-x" type="button" aria-label="关闭规则">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="rules-head">
+        <span class="panel-kicker">HOW TO PLAY</span>
+        <h2 id="rules-title">六发德州 · 规则</h2>
+        <p>德州扑克的牌型与下注，俄罗斯轮盘的赌注与代价。</p>
+      </div>
+      <div class="rules-body">
+        <section class="rule-block">
+          <h3><span>01</span>胜负目标</h3>
+          <p>支持 2–4 人对局，每人各有一把六膛左轮。中弹者退出本场，其余存活玩家继续，直到只剩一名赢家；若所有人都出局则本场平局。</p>
+        </section>
+        <section class="rule-block">
+          <h3><span>02</span>牌局流程</h3>
+          <p>每局开始，<b>每位玩家的左轮都装填 1 发子弹</b>作为底注；每人各得 2 张底牌，依次发出翻牌（3 张）、转牌（1 张）、河牌（1 张）公共牌，最终以德州扑克牌型（7 选 5）比大小。</p>
+        </section>
+        <section class="rule-block">
+          <h3><span>03</span>下注 = 装自己的弹</h3>
+          <p>每次行动可<b>过牌、加注、跟注、全下或弃牌</b>。下注只装进自己的左轮：<b>跟注</b>把自己的左轮装到当前最高注码；<b>加注</b>比最高注码再多装 1 发；<b>全下</b>直接装到 6 发。左轮里每多 1 发，你开枪时的出局概率就多 1/6。</p>
+          <div class="rule-example">
+            <span class="ex-label">装弹示例</span>
+            <span class="ex-flow">各自底注 <b>1</b> → 加注 <b>2</b> → 再加注 <b>3</b> → 跟注（注码同为 <b>3</b>）→ 加注 <b>4</b> → 全下 <b>6</b></span>
+          </div>
+        </section>
+        <section class="rule-block rule-block--danger">
+          <h3><span>04</span>弃牌 = 只打自己的枪</h3>
+          <p>任何下注阶段弃牌，只对自己手里的左轮扣动扳机，对其他玩家没有伤害。翻牌前只有底注 1 发时弃牌，就是 <b>1 发 / 6 膛 = 1/6 出局</b>——哪怕有人刚刚全下，你弃牌也只打自己原本的 1 发。弃牌后你的底牌不会公开。</p>
+        </section>
+        <section class="rule-block">
+          <h3><span>05</span>摊牌 = 败者打自己的枪</h3>
+          <p>所有比牌落败者分别对自己的左轮扣动扳机，出局概率 = 自己左轮里的子弹数 ÷ 6。若最佳牌型并列，则所有未弃牌玩家分别开枪、各自判定；中弹者退出本场，仍有至少两名存活玩家时继续下一局。</p>
+        </section>
+        <section class="rule-block rule-block--danger">
+          <h3><span>06</span>全下 = 装满自己的枪</h3>
+          <p><b>全下</b>会把自己的左轮装满到 <b>6 发</b>，其他玩家只能分别跟注或弃牌：<b>跟注</b>——也把自己的左轮装到 6 发，所有玩家行动结束后发完公共牌并摊牌，落败者开枪必中；<b>弃牌</b>——只打自己的左轮，装了几发就打几发。普通加注若会使自己的左轮达到 6 发，也按全下处理。</p>
+        </section>
+        <section class="rule-block">
+          <h3><span>07</span>行动顺序与座次</h3>
+          <p>庄家（D）<b>翻牌前先行动</b>，之后按座位顺序轮流；翻牌后由庄家下一位未弃牌玩家先行动。每局庄家在存活玩家中轮换。有人中弹则退出本场，其余玩家继续；终局后所有仍在牌桌的玩家确认即可再来一局。</p>
+        </section>
+        <section class="rule-block">
+          <h3><span>08</span>断线与重连</h3>
+          <p>掉线后座位会保留：对局中 90 秒、等待入座时 30 秒。刷新页面或重新连接会回到原座位；超时则判负（等待入座时视为离开）。</p>
+        </section>
+        <div class="rule-handranks">
+          <span class="ex-label">牌型大小（高 → 低）</span>
+          <p>皇家同花顺 › 同花顺 › 四条 › 葫芦 › 同花 › 顺子 › 三条 › 两对 › 一对 › 高牌</p>
+        </div>
+      </div>
+      <div class="rules-foot">
+        <span class="rules-prob-note">每枪前左轮都会重新转动，六个弹膛机会均等：开枪者自己的左轮里有 N 发子弹 = N/6 出局概率。</span>
+        <button id="rules-ok-btn" class="btn btn-primary" type="button">看懂了，上桌</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== CONFIRM MODAL ============================== -->
+  <div id="confirm-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="confirm"></div>
+    <div class="modal-card modal-card--sm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="confirm-cylinder" id="confirm-cylinder" aria-hidden="true"></div>
+      <span class="panel-kicker" id="confirm-kicker">HOLD ON</span>
+      <h3 id="confirm-title">确认操作</h3>
+      <p id="confirm-text"></p>
+      <div class="confirm-odds" id="confirm-odds"></div>
+      <div class="modal-actions">
+        <button id="confirm-cancel" class="btn btn-outline" type="button">再想想</button>
+        <button id="confirm-ok" class="btn btn-danger" type="button">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== VOICE SETTINGS MODAL ============================== -->
+  <div id="voice-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="voice"></div>
+    <div class="modal-card modal-card--sm voice-settings" role="dialog" aria-modal="true" aria-labelledby="voice-title">
+      <button id="voice-close-btn" class="modal-x" type="button" aria-label="关闭播报设置">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <span class="panel-kicker">AUDIO CUES</span>
+      <h3 id="voice-title">播报设置</h3>
+      <p>选择牌局里需要语音播报的动作，设置会自动记住。</p>
+      <div class="voice-options">
+        <label class="voice-option">
+          <input id="voice-raise-toggle" type="checkbox" data-voice-setting="raise" checked>
+          <span class="voice-option-text"><b>加注</b><small>播放“加注！”</small></span>
+        </label>
+        <label class="voice-option">
+          <input id="voice-call-toggle" type="checkbox" data-voice-setting="call" checked>
+          <span class="voice-option-text"><b>跟注</b><small>播放“跟注！”</small></span>
+        </label>
+        <label class="voice-option">
+          <input id="voice-check-toggle" type="checkbox" data-voice-setting="check" checked>
+          <span class="voice-option-text"><b>过牌</b><small>播放“过牌！”</small></span>
+        </label>
+        <label class="voice-option voice-option--allin">
+          <input id="voice-allin-toggle" type="checkbox" data-voice-setting="allin" checked>
+          <span class="voice-option-text"><b>ALL IN</b><small>播放热血“ALL IN！”（含跟注全下）</small></span>
+        </label>
+      </div>
+      <p id="voice-note" class="voice-note">关闭某一项后，该动作只显示文字，不再语音播报。</p>
+      <div class="modal-actions">
+        <button id="voice-done-btn" class="btn btn-outline" type="button">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <audio id="bgm-audio" src="/static/assets/audio/shanghai-bgm.m4a" preload="auto" loop aria-hidden="true"></audio>
+  <audio id="raise-audio" src="/static/assets/audio/raise.wav" preload="auto" aria-hidden="true"></audio>
+  <audio id="call-audio" src="/static/assets/audio/call.wav" preload="auto" aria-hidden="true"></audio>
+  <audio id="check-audio" src="/static/assets/audio/check.wav" preload="auto" aria-hidden="true"></audio>
+  <audio id="allin-audio" src="/static/assets/audio/allin.wav" preload="auto" aria-hidden="true"></audio>
+
+  <script src="/static/js/audio.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
