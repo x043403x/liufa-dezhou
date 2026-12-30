@@ -192,6 +192,24 @@ class MultiplayerServerTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(states[-1]["max_players"], 4)
             self.assertEqual(len(states[-1]["players"]), 4)
 
+    async def test_room_data_is_cleared_after_last_player_leaves(self):
+        sockets = [FakeWebSocket() for _ in range(2)]
+        conns = [server.Conn(ws) for ws in sockets]
+        self.assertTrue(await server.handle_hello(
+            conns[0], "create", {"type": "hello", "name": "Host", "max_players": 2}
+        ))
+        code = conns[0].table.room.code
+        self.assertTrue(await server.handle_hello(
+            conns[1], "join", {"type": "hello", "name": "Guest", "room": code}
+        ))
+        await server.handle_message(conns[0], {"type": "start"})
+        self.assertIn(code, server.tables)
+
+        await server.handle_message(conns[0], {"type": "leave"})
+        self.assertIn(code, server.tables)
+        await server.handle_message(conns[1], {"type": "leave"})
+        self.assertEqual(server.tables, {})
+
     async def test_invalid_table_size_is_rejected(self):
         ws = FakeWebSocket()
         conn = server.Conn(ws)
